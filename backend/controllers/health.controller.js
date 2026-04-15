@@ -1,4 +1,6 @@
+const path = require('path');
 const config = require('../config');
+const mockData = require('../services/mockData.service');
 
 const pkg = require(path.join(__dirname, '..', 'package.json'));
 
@@ -9,9 +11,25 @@ exports.healthz = async (_req, res) => {
 };
 
 exports.readyz = async (_req, res) => {
-  return res.status(200).send({ status: 'ready' });
-};
+  const dataCheck = mockData.checkReadiness();
+  const checks = {
+    dataService: dataCheck.ok
+      ? { status: 'ok' }
+      : { status: 'error', detail: dataCheck.detail },
+  };
 
+  if (!dataCheck.ok) {
+    return res.status(503).json({
+      status: 'not_ready',
+      checks,
+    });
+  }
+
+  return res.status(200).json({
+    status: 'ready',
+    checks,
+  });
+};
 
 exports.version = async (_req, res) => {
   return res.status(200).json({
