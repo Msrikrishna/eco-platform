@@ -587,8 +587,21 @@ class MockDataService {
     return Array.from(this.transactions.values()).sort((a, b) => b.id - a.id);
   }
 
-  getAllStaking() {
-    return Array.from(this.staking.values()).sort((a, b) => b.id - a.id);
+  /**
+   * Readiness demo probe for the in-memory data layer
+   * @returns {{ ok: true } | { ok: false, detail: string }}
+   */
+  checkReadiness() {
+    try {
+      const stakingPlansOk = Array.isArray(this.stakingPlans) && this.stakingPlans.length > 0;
+      const usersOk = this.users instanceof Map && this.users.size > 0;
+      if (stakingPlansOk && usersOk) {
+        return { ok: true };
+      }
+      return { ok: false, detail: 'mock data service not fully initialized' };
+    } catch (err) {
+      return { ok: false, detail: err.message || 'mock data readiness check failed' };
+    }
   }
 }
 
