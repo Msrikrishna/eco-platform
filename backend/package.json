@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
-    "start": "node ./app.js"
+    "start": "node ./app.js",
+    "verify:health": "node ./test/verify-health.smoke.js"
   },
   "dependencies": {
     "adm-zip": "^0.5.10",
